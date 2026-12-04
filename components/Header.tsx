@@ -48,6 +48,12 @@ export default function Header() {
           <span aria-hidden="true"> · </span>
           <time>{today}</time>
         </p>
+        <Link
+          className="rounded-full px-4 py-2 text-sm font-medium text-[var(--color-primary)] transition hover:bg-[var(--color-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          href="/login"
+        >
+          Leader sign in
+        </Link>
       </div>
     </header>
   );

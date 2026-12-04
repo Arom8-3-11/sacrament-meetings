@@ -1,15 +1,28 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { auth } from "@/auth";
 import MeetingCard from "@/components/MeetingCard";
 import MeetingSearch from "@/components/MeetingSearch";
 import Pagination from "@/components/Pagination";
 import { getFilteredMeetings, getMeetingsPageCount } from "@/lib/meetings-db";
+
+export const metadata: Metadata = {
+  title: "Meeting programs",
+  description:
+    "Browse upcoming and past sacrament meeting programs, assignments, hymns, and announcements.",
+};
+
+export const instant = false;
 
 interface MeetingsPageProps {
   searchParams?: Promise<{ query?: string; page?: string }>;
 }
 
 export default async function MeetingsPage({ searchParams }: MeetingsPageProps) {
-  const params = await searchParams;
+  await connection();
+  const [params, session] = await Promise.all([searchParams, auth()]);
+  const canManage = Boolean(session?.user);
   const query = params?.query ?? "";
   const requestedPage = Number(params?.page);
   const currentPage =
@@ -45,12 +58,21 @@ export default async function MeetingsPage({ searchParams }: MeetingsPageProps) 
           >
             Go to this Sunday
           </Link>
-          <Link
-            className="rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-            href="/meetings/new"
-          >
-            Plan a meeting
-          </Link>
+          {canManage ? (
+            <Link
+              className="rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+              href="/meetings/new"
+            >
+              Plan a meeting
+            </Link>
+          ) : (
+            <Link
+              className="rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+              href="/login"
+            >
+              Leader sign in
+            </Link>
+          )}
         </div>
       </div>
 
@@ -67,7 +89,11 @@ export default async function MeetingsPage({ searchParams }: MeetingsPageProps) 
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {meetings.map((meeting) => (
-            <MeetingCard key={meeting.id} meeting={meeting} />
+            <MeetingCard
+              canManage={canManage}
+              key={meeting.id}
+              meeting={meeting}
+            />
           ))}
         </div>
       )}

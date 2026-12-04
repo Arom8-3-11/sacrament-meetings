@@ -3,6 +3,7 @@ import { deleteMeeting } from "@/lib/actions";
 import type { SacramentMeeting } from "@/lib/types";
 
 interface MeetingCardProps {
+  canManage: boolean;
   meeting: SacramentMeeting;
 }
 
@@ -12,7 +13,7 @@ function formatMeetingType(meetingType: SacramentMeeting["meetingType"]) {
     : `${meetingType[0].toUpperCase()}${meetingType.slice(1)} meeting`;
 }
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default function MeetingCard({ canManage, meeting }: MeetingCardProps) {
   const meetingDate = new Date(`${meeting.date}T12:00:00`);
 
   return (
@@ -50,22 +51,26 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
             →
           </span>
         </Link>
-        <Link
-          className="rounded font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]"
-          href={`/meetings/${meeting.id}/edit`}
-        >
-          Edit
-        </Link>
-        <form action={deleteMeeting}>
-          <input type="hidden" name="id" value={meeting.id} />
-          <button
-            type="submit"
-            aria-label={`Delete ${meeting.date} meeting`}
-            className="rounded font-semibold text-red-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-700"
-          >
-            Delete
-          </button>
-        </form>
+        {canManage && (
+          <>
+            <Link
+              className="rounded font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]"
+              href={`/meetings/${meeting.id}/edit`}
+            >
+              Edit
+            </Link>
+            <form action={deleteMeeting}>
+              <input type="hidden" name="id" value={meeting.id} />
+              <button
+                type="submit"
+                aria-label={`Delete ${meeting.date} meeting`}
+                className="rounded font-semibold text-red-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-700"
+              >
+                Delete
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </article>
   );

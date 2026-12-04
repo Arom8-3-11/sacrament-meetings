@@ -15,12 +15,22 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${branchName} | Meeting Planner`,
     template: `%s | ${branchName}`,
   },
   description: `View, plan, and print ${branchName} sacrament meeting programs.`,
+  openGraph: {
+    type: "website",
+    siteName: `${branchName} Meeting Planner`,
+    description: `View, plan, and print ${branchName} sacrament meeting programs.`,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
