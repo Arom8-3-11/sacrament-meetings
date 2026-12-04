@@ -2,6 +2,8 @@ import Link from "next/link";
 import MeetingForm from "@/components/MeetingForm";
 import { createMeeting } from "@/lib/actions";
 
+export const instant = false;
+
 export default function NewMeetingPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">

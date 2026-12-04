@@ -11,6 +11,7 @@ import {
   type MeetingInput,
 } from "@/lib/meetings-db";
 import { hasIntermediateHymn } from "@/lib/meeting-type";
+import { requireAuth } from "@/lib/auth-guard";
 import type { SpeakerItem } from "@/lib/types";
 
 const meetingTypes = ["testimony", "regular", "stake", "general", "special"] as const;
@@ -192,6 +193,7 @@ export async function createMeeting(
   previousState: MeetingFormState,
   formData: FormData,
 ): Promise<MeetingFormState> {
+  await requireAuth();
   void previousState;
   const validation = MeetingFormSchema.safeParse(readMeetingForm(formData));
 
@@ -219,6 +221,7 @@ export async function updateMeeting(
   previousState: MeetingFormState,
   formData: FormData,
 ): Promise<MeetingFormState> {
+  await requireAuth();
   void previousState;
   const parsedId = z.number().int().positive().safeParse(id);
   if (!parsedId.success) {
@@ -248,6 +251,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(formData: FormData): Promise<void> {
+  await requireAuth();
   const rawId = formData.get("id");
   const parsedId = z.string().regex(/^[1-9]\d*$/).safeParse(rawId);
 

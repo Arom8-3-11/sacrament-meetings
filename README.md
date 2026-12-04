@@ -14,6 +14,13 @@ Set `DATABASE_URL` in `.env.local` to a Neon PostgreSQL connection string.
 Apply `database/migrations/001-add-intermediate-hymn.sql` to an existing
 meetings database before using this version of the app.
 
+Set `AUTH_USERNAME`, `AUTH_PASSWORD`, and `AUTH_SECRET` in `.env.local` to
+configure the bishopric login. Use a unique, strong password and a randomly
+generated secret (for example, `openssl rand -base64 32`). Configure the same
+variables in the Vercel project settings before deploying.
+Set `NEXT_PUBLIC_SITE_URL` to the canonical deployment URL when using a custom
+domain; Vercel's deployment URL is used when this is not set.
+
 Open [http://localhost:3000](http://localhost:3000).
 
 ## Routes
@@ -22,10 +29,12 @@ Open [http://localhost:3000](http://localhost:3000).
 - `/meetings` — current and past meeting programs
 - `/meetings/current` — redirects to this Sunday's program
 - `/meetings/[id]` — meeting agenda with a print action
-- `/meetings/new` — create a meeting
-- `/meetings/[id]/edit` — edit a meeting
+- `/meetings/new` — create a meeting (bishopric sign-in required)
+- `/meetings/[id]/edit` — edit a meeting (bishopric sign-in required)
 
-The leader tools and mutation actions are not yet protected by authentication.
+Meeting creation, editing, and deletion also verify the signed-in session in
+their server actions. Sign in at `/login`; the credentials are configured with
+the environment variables above. Sessions use Auth.js JWT cookies.
 
 ## API
 
